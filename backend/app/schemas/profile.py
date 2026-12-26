@@ -1,0 +1,19 @@
+from pydantic import BaseModel, Field
+
+
+class SkillItem(BaseModel):
+    name: str = Field(min_length=1)
+    evidence: str = Field(min_length=1)
+
+
+class ProjectItem(BaseModel):
+    name: str = Field(min_length=1)
+    tech: list[str]
+    evidence: str = Field(min_length=1)
+
+class ExperienceItem(BaseModel):
+    role: str = Field(min_length=1, description="Job or internship title")
+    company: str = Field(min_length=1, description="Name of the company or organization")
+    start: str | None = Field(default=None, description="Start date, or None if not provided")
+    end: str | None = Field(default=None, description="End date, or None if not provided")
+    evidence: str = Field(min_length=1, description="Exact quote or snippet from the resume supporting this role")
