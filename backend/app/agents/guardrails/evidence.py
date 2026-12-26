@@ -1,11 +1,17 @@
 import re
 import unicodedata
-from app.schemas.profile import DroppedItem, SkillItem
+from app.schemas.profile import DroppedItem, ProjectItem, SkillItem
+
+
+# Make two texts comparable: same characters, hyphens, spaces and letter case
+# Turn long dashes into a normal hyphen
+def plain_dashes(text: str) -> str:
+    return re.sub("[–—]", "-", text)
 
 
 # Make two texts comparable: same characters, hyphens, spaces and letter case
 def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text)
+    text = plain_dashes(unicodedata.normalize("NFKC", text))
     text = re.sub(r"-\s*", "", text)
     return " ".join(text.split()).casefold()
 
@@ -21,8 +27,8 @@ def has_evidence(quote: str, source_text: str) -> bool:
 
 # True only if the quote mentions the name as a whole word
 def mentions_name(name: str, quote: str) -> bool:
-    clean_name = " ".join(name.split()).casefold()
-    clean_quote = " ".join(quote.split()).casefold()
+    clean_name = " ".join(plain_dashes(name).split()).casefold()
+    clean_quote = " ".join(plain_dashes(quote).split()).casefold()
 
     if not clean_name:
         return False
@@ -68,3 +74,23 @@ def verify_skills(
             kept.append(SkillItem(name=skill.name, evidence=evidence))
 
     return kept, dropped
+
+# Keep a project only if its name is really in the resume
+def verify_projects(
+    projects: list[ProjectItem], source_text: str
+) -> tuple[list[ProjectItem], list[DroppedItem]]:
+    kept = []
+    dropped = []
+
+    for project in projects:
+        evidence = find_evidence(project.name, source_text)
+
+        if evidence is None:
+            reason = "project name not found in resume"
+            dropped.append(DroppedItem(name=project.name, reason=reason))
+        else:
+            tech = [item for item in project.tech if mentions_name(item, source_text)]
+            kept.append(ProjectItem(name=project.name, tech=tech, evidence=evidence))
+
+    return kept, dropped
+

@@ -26,3 +26,8 @@ class SkillList(BaseModel):
 class DroppedItem(BaseModel):
     name: str
     reason: str
+
+# All the projects the LLM found
+class ProjectList(BaseModel):
+    projects: list[ProjectItem]
+
