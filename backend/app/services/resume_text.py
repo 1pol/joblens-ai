@@ -55,3 +55,8 @@ PHONE = r"(?<!\d)\+?(?:\d[ ().-]{0,2}){10,13}(?!\d)"
 def hide_contacts(text: str) -> str:
     text = re.sub(EMAIL, "[email]", text)
     return re.sub(PHONE, "[phone] ", text)
+
+# Find the first email, on this laptop only
+def find_email(text: str) -> str | None:
+    match = re.search(EMAIL, text)
+    return match.group() if match else None

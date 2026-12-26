@@ -40,8 +40,20 @@ class EducationItem(BaseModel):
     evidence: str = Field(min_length=1)
 
 
-# All the jobs and education the LLM found
+# The name, jobs and education the LLM found
 class BackgroundList(BaseModel):
+    full_name: str | None
     experience: list[ExperienceItem]
     education: list[EducationItem]
+
+
+# Everything we know from one resume
+class ParsedResume(BaseModel):
+    full_name: str | None
+    email: str | None
+    skills: list[SkillItem]
+    projects: list[ProjectItem]
+    experience: list[ExperienceItem]
+    education: list[EducationItem]
+    dropped: list[DroppedItem]
 
