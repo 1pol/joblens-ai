@@ -17,3 +17,14 @@ def has_evidence(quote: str, source_text: str) -> bool:
         return False
 
     return clean_quote in normalize(source_text)
+
+# True only if the quote mentions the name as a whole word
+def mentions_name(name: str, quote: str) -> bool:
+    clean_name = " ".join(name.split()).casefold()
+    clean_quote = " ".join(quote.split()).casefold()
+
+    if not clean_name:
+        return False
+
+    pattern = rf"(?<!\w){re.escape(clean_name)}(?![\w+#])"
+    return re.search(pattern, clean_quote) is not None
