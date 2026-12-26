@@ -30,21 +30,41 @@ def mentions_name(name: str, quote: str) -> bool:
     pattern = rf"(?<!\w){re.escape(clean_name)}(?![\w+#])"
     return re.search(pattern, clean_quote) is not None
 
+# Search the resume ourselves for a line that mentions the name
+def find_evidence(name: str, source_text: str) -> str | None:
+    lines = source_text.splitlines()
+
+    for size in (1, 2):
+        for i in range(len(lines)):
+            chunk = " ".join(lines[i : i + size])
+            if mentions_name(name, chunk):
+                return chunk
+
+    return None
+
+
 # Split the LLM's skills into kept and dropped
 def verify_skills(
     skills: list[SkillItem], source_text: str
 ) -> tuple[list[SkillItem], list[DroppedItem]]:
     kept = []
     dropped = []
+    seen = set()
 
     for skill in skills:
-        if not has_evidence(skill.evidence, source_text):
+        key = normalize(skill.name)
+        if key in seen:
+            continue
+        seen.add(key)
+
+        evidence = skill.evidence
+        if not (has_evidence(evidence, source_text) and mentions_name(skill.name, evidence)):
+            evidence = find_evidence(skill.name, source_text)
+
+        if evidence is None:
             reason = "evidence not found in resume"
             dropped.append(DroppedItem(name=skill.name, reason=reason))
-        elif not mentions_name(skill.name, skill.evidence):
-            reason = "evidence does not mention this skill"
-            dropped.append(DroppedItem(name=skill.name, reason=reason))
         else:
-            kept.append(skill)
+            kept.append(SkillItem(name=skill.name, evidence=evidence))
 
     return kept, dropped
