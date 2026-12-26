@@ -17,3 +17,7 @@ class ExperienceItem(BaseModel):
     start: str | None = Field(default=None, description="Start date, or None if not provided")
     end: str | None = Field(default=None, description="End date, or None if not provided")
     evidence: str = Field(min_length=1, description="Exact quote or snippet from the resume supporting this role")
+
+# All the skills the LLM found
+class SkillList(BaseModel):
+    skills: list[SkillItem]
