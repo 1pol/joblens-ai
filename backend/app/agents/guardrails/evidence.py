@@ -1,9 +1,11 @@
+import re
 import unicodedata
 
 
-# Make two texts comparable: same characters, spaces and letter case
+# Make two texts comparable: same characters, hyphens, spaces and letter case
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"-\s*", "", text)
     return " ".join(text.split()).casefold()
 
 

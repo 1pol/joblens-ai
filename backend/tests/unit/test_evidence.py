@@ -19,3 +19,9 @@ def test_invented_quote_is_rejected():
 
 def test_blank_quote_is_rejected():
     assert not has_evidence("   ", RESUME)
+
+def test_word_split_by_hyphen_at_line_end_is_accepted():
+    source = "ML lifecycle, data pre-\nprocessing, EDA"
+
+    assert has_evidence("data preprocessing, EDA", source)
+    assert has_evidence("data pre-processing, EDA", source)
