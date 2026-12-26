@@ -12,6 +12,8 @@ class LLMClient:
             temperature=0,
             timeout=60,
             max_retries=3,
+            max_tokens=4096,
+            reasoning_effort="low",
         )
 
     # Send instructions + text, get back an object of the given shape

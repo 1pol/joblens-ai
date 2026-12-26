@@ -2,8 +2,7 @@ import pytest
 from docx import Document
 from pypdf import PdfWriter
 
-from app.services.resume_text import extract_text
-
+from app.services.resume_text import extract_text, hide_contacts
 
 def test_pdf_without_text_is_rejected(tmp_path):
     pdf_path = tmp_path / "blank.pdf"
@@ -36,3 +35,18 @@ def test_txt_is_read(tmp_path):
 def test_unknown_file_type_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="Unsupported file type"):
         extract_text(tmp_path / "resume.exe")
+
+def test_email_and_phone_are_hidden():
+    text = "ravi@example.com | +91 99870 11206 | Python"
+
+    safe_text = hide_contacts(text)
+
+    assert "ravi@example.com" not in safe_text
+    assert "99870" not in safe_text
+    assert "Python" in safe_text
+
+
+def test_years_and_marks_are_not_hidden():
+    text = "Class XII 78.8% | 2019 - 2023 | 50,000 records"
+
+    assert hide_contacts(text) == text

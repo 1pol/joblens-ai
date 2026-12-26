@@ -1,6 +1,6 @@
 import unicodedata
 from pathlib import Path
-
+import re
 from docx import Document
 from docx.table import Table
 from pypdf import PdfReader
@@ -46,3 +46,12 @@ def extract_text(path: Path) -> str:
         raise ValueError("No text found. The file is empty or scanned")
 
     return unicodedata.normalize("NFKC", text)
+
+EMAIL = r"[\w.+-]+@[\w-]+\.[\w.-]+"
+PHONE = r"(?<!\d)\+?(?:\d[ ().-]{0,2}){10,13}(?!\d)"
+
+
+# Remove contact details before the text goes to the LLM
+def hide_contacts(text: str) -> str:
+    text = re.sub(EMAIL, "[email]", text)
+    return re.sub(PHONE, "[phone] ", text)
