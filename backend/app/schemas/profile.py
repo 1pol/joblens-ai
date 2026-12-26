@@ -31,3 +31,17 @@ class DroppedItem(BaseModel):
 class ProjectList(BaseModel):
     projects: list[ProjectItem]
 
+# One degree or school from the resume
+class EducationItem(BaseModel):
+    degree: str = Field(min_length=1)
+    institution: str = Field(min_length=1)
+    year: str | None
+    score: str | None
+    evidence: str = Field(min_length=1)
+
+
+# All the jobs and education the LLM found
+class BackgroundList(BaseModel):
+    experience: list[ExperienceItem]
+    education: list[EducationItem]
+
