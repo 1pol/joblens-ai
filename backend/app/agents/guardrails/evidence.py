@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from app.schemas.profile import DroppedItem, SkillItem
 
 
 # Make two texts comparable: same characters, hyphens, spaces and letter case
@@ -28,3 +29,22 @@ def mentions_name(name: str, quote: str) -> bool:
 
     pattern = rf"(?<!\w){re.escape(clean_name)}(?![\w+#])"
     return re.search(pattern, clean_quote) is not None
+
+# Split the LLM's skills into kept and dropped
+def verify_skills(
+    skills: list[SkillItem], source_text: str
+) -> tuple[list[SkillItem], list[DroppedItem]]:
+    kept = []
+    dropped = []
+
+    for skill in skills:
+        if not has_evidence(skill.evidence, source_text):
+            reason = "evidence not found in resume"
+            dropped.append(DroppedItem(name=skill.name, reason=reason))
+        elif not mentions_name(skill.name, skill.evidence):
+            reason = "evidence does not mention this skill"
+            dropped.append(DroppedItem(name=skill.name, reason=reason))
+        else:
+            kept.append(skill)
+
+    return kept, dropped

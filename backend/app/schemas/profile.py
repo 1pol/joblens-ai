@@ -21,3 +21,8 @@ class ExperienceItem(BaseModel):
 # All the skills the LLM found
 class SkillList(BaseModel):
     skills: list[SkillItem]
+
+# A skill we removed, and why
+class DroppedItem(BaseModel):
+    name: str
+    reason: str
